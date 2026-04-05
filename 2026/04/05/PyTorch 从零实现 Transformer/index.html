@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>PyTorch 从零实现 Transformer | Hexo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="import torch import torch.nn as nn import torch.nn.functional as F import math  # &#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D; # 1. 核心组件定义 (保持不变) # &#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;  class Posi">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PyTorch 从零实现 Transformer">
+<meta property="og:url" content="http://example.com/2026/04/05/PyTorch%20%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%20Transformer/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="import torch import torch.nn as nn import torch.nn.functional as F import math  # &#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D; # 1. 核心组件定义 (保持不变) # &#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;&#x3D;  class Posi">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-04-05T14:00:00.000Z">
+<meta property="article:modified_time" content="2026-04-05T14:03:33.606Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="PyTorch">
+<meta property="article:tag" content="Transformer">
+<meta property="article:tag" content="深度学习">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Hexo</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-PyTorch 从零实现 Transformer" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/04/05/PyTorch%20%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%20Transformer/" class="article-date">
+  <time class="dt-published" datetime="2026-04-05T14:00:00.000Z" itemprop="datePublished">2026-04-05</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      PyTorch 从零实现 Transformer
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <pre><code class="language-python">import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import math
+
+# ==========================================
+# 1. 核心组件定义 (保持不变)
+# ==========================================
+
+class PositionalEncoding(nn.Module):
+    def __init__(self, d_model, max_len=5000, dropout=0.1):
+        super(PositionalEncoding, self).__init__()
+        self.dropout = nn.Dropout(p=dropout)
+        pe = torch.zeros(max_len, d_model)
+        position = torch.arange(0, max_len, dtype=torch.float).unsqueeze(1)
+        div_term = torch.exp(torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model))
+        pe[:, 0::2] = torch.sin(position * div_term)
+        pe[:, 1::2] = torch.cos(position * div_term)
+        pe = pe.unsqueeze(0)
+        self.register_buffer(&#39;pe&#39;, pe)
+
+    def forward(self, x):
+        x = x + self.pe[:, :x.size(1), :]
+        return self.dropout(x)
+
+class MultiHeadAttention(nn.Module):
+    def __init__(self, d_model, num_heads, dropout=0.1):
+        super(MultiHeadAttention, self).__init__()
+        assert d_model % num_heads == 0
+        self.d_model = d_model
+        self.num_heads = num_heads
+        self.d_k = d_model // num_heads
+        self.w_q = nn.Linear(d_model, d_model)
+        self.w_k = nn.Linear(d_model, d_model)
+        self.w_v = nn.Linear(d_model, d_model)
+        self.w_o = nn.Linear(d_model, d_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def scaled_dot_product_attention(self, Q, K, V, mask=None):
+        scores = torch.matmul(Q, K.transpose(-2, -1)) / math.sqrt(self.d_k)
+        if mask is not None:
+            scores = scores.masked_fill(mask == 0, -1e9)
+        attn_weights = F.softmax(scores, dim=-1)
+        attn_weights = self.dropout(attn_weights)
+        return torch.matmul(attn_weights, V)
+
+    def forward(self, query, key, value, mask=None):
+        batch_size = query.size(0)
+        Q = self.w_q(query).view(batch_size, -1, self.num_heads, self.d_k).transpose(1, 2)
+        K = self.w_k(key).view(batch_size, -1, self.num_heads, self.d_k).transpose(1, 2)
+        V = self.w_v(value).view(batch_size, -1, self.num_heads, self.d_k).transpose(1, 2)
+        attn_output = self.scaled_dot_product_attention(Q, K, V, mask)
+        attn_output = attn_output.transpose(1, 2).contiguous().view(batch_size, -1, self.d_model)
+        return self.w_o(attn_output)
+
+class FeedForward(nn.Module):
+    def __init__(self, d_model, d_ff, dropout=0.1):
+        super(FeedForward, self).__init__()
+        self.linear1 = nn.Linear(d_model, d_ff)
+        self.linear2 = nn.Linear(d_ff, d_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        return self.linear2(self.dropout(F.relu(self.linear1(x))))
+
+class EncoderLayer(nn.Module):
+    def __init__(self, d_model, num_heads, d_ff, dropout=0.1):
+        super(EncoderLayer, self).__init__()
+        self.self_attn = MultiHeadAttention(d_model, num_heads, dropout)
+        self.feed_forward = FeedForward(d_model, d_ff, dropout)
+        self.norm1 = nn.LayerNorm(d_model)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x, mask=None):
+        attn_output = self.self_attn(x, x, x, mask)
+        x = self.norm1(x + self.dropout(attn_output))
+        ff_output = self.feed_forward(x)
+        x = self.norm2(x + self.dropout(ff_output))
+        return x
+
+class DecoderLayer(nn.Module):
+    def __init__(self, d_model, num_heads, d_ff, dropout=0.1):
+        super(DecoderLayer, self).__init__()
+        self.self_attn = MultiHeadAttention(d_model, num_heads, dropout)
+        self.cross_attn = MultiHeadAttention(d_model, num_heads, dropout)
+        self.feed_forward = FeedForward(d_model, d_ff, dropout)
+        self.norm1 = nn.LayerNorm(d_model)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.norm3 = nn.LayerNorm(d_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x, enc_out, tgt_mask=None, src_mask=None):
+        attn_output = self.self_attn(x, x, x, tgt_mask)
+        x = self.norm1(x + self.dropout(attn_output))
+        cross_attn_output = self.cross_attn(x, enc_out, enc_out, src_mask)
+        x = self.norm2(x + self.dropout(cross_attn_output))
+        ff_output = self.feed_forward(x)
+        x = self.norm3(x + self.dropout(ff_output))
+        return x
+
+class Transformer(nn.Module):
+    def __init__(self, src_vocab, tgt_vocab, d_model, num_heads, num_layers, d_ff, max_len=5000, dropout=0.1):
+        super(Transformer, self).__init__()
+        self.src_embed = nn.Embedding(src_vocab, d_model)
+        self.tgt_embed = nn.Embedding(tgt_vocab, d_model)
+        self.pos_enc = PositionalEncoding(d_model, max_len, dropout)
+        self.encoder = nn.ModuleList([EncoderLayer(d_model, num_heads, d_ff, dropout) for _ in range(num_layers)])
+        self.decoder = nn.ModuleList([DecoderLayer(d_model, num_heads, d_ff, dropout) for _ in range(num_layers)])
+        self.output_proj = nn.Linear(d_model, tgt_vocab)
+        self._init_weights()
+
+    def _init_weights(self):
+        for p in self.parameters():
+            if p.dim() &gt; 1:
+                nn.init.xavier_uniform_(p)
+
+    def make_causal_mask(self, seq_len, device):
+        mask = torch.tril(torch.ones(seq_len, seq_len, device=device))
+        return mask.unsqueeze(0).unsqueeze(0)
+
+    def forward(self, src, tgt):
+        src_emb = self.pos_enc(self.src_embed(src))
+        tgt_emb = self.pos_enc(self.tgt_embed(tgt))
+        enc_out = src_emb
+        for layer in self.encoder:
+            enc_out = layer(enc_out, mask=None)
+        seq_len = tgt.size(1)
+        tgt_mask = self.make_causal_mask(seq_len, tgt.device)
+        dec_out = tgt_emb
+        for layer in self.decoder:
+            dec_out = layer(dec_out, enc_out, tgt_mask, src_mask=None)
+        return self.output_proj(dec_out)
+
+# ==========================================
+# 2. 入口程序与训练逻辑
+# ==========================================
+
+def make_batch(batch_size=32, seq_len=6, vocab_size=10):
+    &quot;&quot;&quot;生成一个批次的随机序列及其翻转序列&quot;&quot;&quot;
+    # 生成 1-9 的随机整数，0 留作 padding
+    src = torch.randint(1, vocab_size, (batch_size, seq_len))
+    tgt = src.flip(1)   # 目标是翻转序列
+    return src, tgt
+
+def main():
+    # --- 配置 ---
+    device = torch.device(&quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;)
+    print(f&quot;🚀 使用设备: {device}&quot;)
+    
+    # 超参数
+    D_MODEL = 64
+    NUM_HEADS = 4
+    NUM_LAYERS = 2
+    D_FF = 128
+    VOCAB_SIZE = 10
+    SEQ_LEN = 6
+    BATCH_SIZE = 64
+    STEPS = 1000  # 训练步数
+    
+    # --- 初始化模型 ---
+    model = Transformer(src_vocab=VOCAB_SIZE, tgt_vocab=VOCAB_SIZE, d_model=D_MODEL, 
+                        num_heads=NUM_HEADS, num_layers=NUM_LAYERS, d_ff=D_FF).to(device)
+    
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+    criterion = nn.CrossEntropyLoss()
+
+    print(f&quot;🏗️ 开始训练 Transformer (Steps: {STEPS})...&quot;)
+    
+    # --- 训练循环 ---
+    for step in range(STEPS):
+        model.train()
+        src, tgt = make_batch(BATCH_SIZE, SEQ_LEN, VOCAB_SIZE)
+        src, tgt = src.to(device), tgt.to(device)
+        
+        # Teacher Forcing: 输入是 tgt[:-1], 目标是 tgt[1:]
+        # 注意：这里我们简单处理，假设序列长度固定
+        tgt_in = tgt[:, :-1]
+        tgt_out = tgt[:, 1:]
+        
+        # 前向传播
+        logits = model(src, tgt_in) # [batch, seq_len-1, vocab_size]
+        
+        # 计算损失 (展平以便计算)
+        loss = criterion(logits.reshape(-1, VOCAB_SIZE), tgt_out.reshape(-1))
+        
+        # 反向传播
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        
+        if step % 200 == 0:
+            print(f&quot;Step {step:4d} | Loss: {loss.item():.4f}&quot;)
+
+    print(&quot;✅ 训练完成！开始验证模型效果...&quot;)
+    
+    # --- 推理验证 ---
+    model.eval()
+    with torch.no_grad():
+        # 生成一个测试样本
+        test_src, test_tgt = make_batch(1, SEQ_LEN, VOCAB_SIZE)
+        test_src, test_tgt = test_src.to(device), test_tgt.to(device)
+        
+        # 打印输入
+        print(f&quot;\n📥 输入序列: {test_src.cpu().numpy()[0]}&quot;)
+        print(f&quot;🎯 真实目标: {test_tgt.cpu().numpy()[0]}&quot;)
+        
+        # 简单的贪婪解码
+        # 1. 初始输入是 [SOS] token (这里我们假设序列开头就是第一个预测值，简化处理)
+        # 在实际翻译任务中，通常需要一个专门的 &lt;SOS&gt; token。
+        # 为了适配上面的简单代码，我们直接用 tgt 的第一个真实值作为初始输入来启动解码。
+        current_input = test_tgt[:, 0:1] 
+        
+        predicted_seq = current_input.clone()
+        
+        # 逐步生成后续 token
+        for i in range(SEQ_LEN - 1):
+            # 模型前向传播
+            output_logits = model(test_src, predicted_seq)
+            # 获取最后一个位置的预测结果
+            last_token_logits = output_logits[:, -1, :]
+            # 贪婪选择概率最大的 token
+            next_token = torch.argmax(last_token_logits, dim=-1, keepdim=True)
+            # 拼接到输入序列中
+            predicted_seq = torch.cat([predicted_seq, next_token], dim=1)
+            
+        # 去掉初始的那个 token，只保留生成的
+        final_pred = predicted_seq.cpu().numpy()[0]
+        print(f&quot;🤖 模型预测: {final_pred}&quot;)
+        
+        if (final_pred == test_tgt.cpu().numpy()[0]).all():
+            print(&quot;🎉 成功！模型完美预测了翻转序列！&quot;)
+        else:
+            print(&quot;⚠️ 预测结果不完全匹配，可能需要更多训练步数。&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/04/05/PyTorch%20%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%20Transformer/" data-id="cuid6KHfvzUp1yZsSjwU7rf8g" data-title="PyTorch 从零实现 Transformer" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/PyTorch/" rel="tag">PyTorch</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Transformer/" rel="tag">Transformer</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" rel="tag">深度学习</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/04/05/hello-world/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">Hello World</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tags</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/PyTorch/" rel="tag">PyTorch</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Transformer/" rel="tag">Transformer</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" rel="tag">深度学习</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tag Cloud</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/PyTorch/" style="font-size: 10px;">PyTorch</a> <a href="/tags/Transformer/" style="font-size: 10px;">Transformer</a> <a href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" style="font-size: 10px;">深度学习</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/04/">April 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/04/05/PyTorch%20%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%20Transformer/">PyTorch 从零实现 Transformer</a>
+          </li>
+        
+          <li>
+            <a href="/2026/04/05/hello-world/">Hello World</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
