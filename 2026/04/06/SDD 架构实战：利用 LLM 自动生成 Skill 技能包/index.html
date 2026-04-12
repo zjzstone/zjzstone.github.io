@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>SDD 架构实战：利用 LLM 自动生成 Skill 技能包 | Hexo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="在构建基于 SDD (Skill Driven Development) 的 AI 系统时，手动编写每一个 SKILL.md 和 script.sh 虽然基础，但效率低下。真正的工程化目标是：让 AI 自己编写技能。 本文将深入解析 Skill 的标准规范，并实战开发一个 Skill 生成器——一个 Python 工具，能够接收自然语言指令（如”帮我写个周报”），自动调用大模型生成符合规范的完整技">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SDD 架构实战：利用 LLM 自动生成 Skill 技能包">
+<meta property="og:url" content="http://example.com/2026/04/06/SDD%20%E6%9E%B6%E6%9E%84%E5%AE%9E%E6%88%98%EF%BC%9A%E5%88%A9%E7%94%A8%20LLM%20%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90%20Skill%20%E6%8A%80%E8%83%BD%E5%8C%85/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="在构建基于 SDD (Skill Driven Development) 的 AI 系统时，手动编写每一个 SKILL.md 和 script.sh 虽然基础，但效率低下。真正的工程化目标是：让 AI 自己编写技能。 本文将深入解析 Skill 的标准规范，并实战开发一个 Skill 生成器——一个 Python 工具，能够接收自然语言指令（如”帮我写个周报”），自动调用大模型生成符合规范的完整技">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-04-06T08:00:00.000Z">
+<meta property="article:modified_time" content="2026-04-06T08:03:59.946Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Function Calling">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="SDD">
+<meta property="article:tag" content="自动化">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Hexo</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-SDD 架构实战：利用 LLM 自动生成 Skill 技能包" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/04/06/SDD%20%E6%9E%B6%E6%9E%84%E5%AE%9E%E6%88%98%EF%BC%9A%E5%88%A9%E7%94%A8%20LLM%20%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90%20Skill%20%E6%8A%80%E8%83%BD%E5%8C%85/" class="article-date">
+  <time class="dt-published" datetime="2026-04-06T08:00:00.000Z" itemprop="datePublished">2026-04-06</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/AI-%E5%B7%A5%E7%A8%8B%E5%8C%96/">AI 工程化</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      SDD 架构实战：利用 LLM 自动生成 Skill 技能包
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>在构建基于 SDD (Skill Driven Development) 的 AI 系统时，手动编写每一个 <code>SKILL.md</code> 和 <code>script.sh</code> 虽然基础，但效率低下。真正的工程化目标是：<strong>让 AI 自己编写技能</strong>。</p>
+<p>本文将深入解析 Skill 的标准规范，并实战开发一个 <strong>Skill 生成器</strong>——一个 Python 工具，能够接收自然语言指令（如”帮我写个周报”），自动调用大模型生成符合规范的完整技能包。</p>
+<h2 id="1-理解-Skill-规范"><a href="#1-理解-Skill-规范" class="headerlink" title="1. 理解 Skill 规范"></a>1. 理解 Skill 规范</h2><p>一个标准的 Skill 实际上是一个文件夹，包含描述文件和执行脚本。AI 生成的核心难点在于严格遵守这个文件结构。</p>
+<h3 id="目录结构"><a href="#目录结构" class="headerlink" title="目录结构"></a>目录结构</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">skills/</span><br><span class="line">└── my_skill/</span><br><span class="line">    ├── SKILL.md  # 元数据与提示词</span><br><span class="line">    └── script.sh # 可执行逻辑</span><br></pre></td></tr></table></figure>
+
+<h3 id="SKILL-md-规范"><a href="#SKILL-md-规范" class="headerlink" title="SKILL.md 规范"></a>SKILL.md 规范</h3><p>这是 AI 必须严格遵守的”合同”。它通常包含 YAML Front Matter 和具体的执行提示词。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">---</span><br><span class="line">name: my_skill</span><br><span class="line">description: 这是一个示例技能</span><br><span class="line">trigger_words:</span><br><span class="line">  - 示例</span><br><span class="line">  - 测试</span><br><span class="line">---</span><br><span class="line"></span><br><span class="line"># 任务描述</span><br><span class="line">请根据用户输入，执行以下操作...</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-核心原理：Function-Calling"><a href="#2-核心原理：Function-Calling" class="headerlink" title="2. 核心原理：Function Calling"></a>2. 核心原理：Function Calling</h2><p>为了让 AI 输出结构化的文件内容，而不是随意的聊天文本，我们需要使用 <strong>Function Calling</strong> 技术。</p>
+<p>我们将定义一个虚拟函数 <code>create_skill</code>，告诉 AI：”如果你想创建技能，请按照这个格式返回参数”。AI 不会真的执行这个函数，而是返回一个包含参数的 JSON 对象，我们再由 Python 代码接收并写入文件。</p>
+<h2 id="3-实战：Skill-生成器代码"><a href="#3-实战：Skill-生成器代码" class="headerlink" title="3. 实战：Skill 生成器代码"></a>3. 实战：Skill 生成器代码</h2><p>以下是一个完整的 Python 类 <code>SkillGenerator</code>。它封装了 DeepSeek（或兼容 OpenAI 格式的模型）的调用逻辑，专门用于生成 Skill。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br></pre></td><td class="code"><pre><span class="line">import os</span><br><span class="line">import json</span><br><span class="line">from openai import OpenAI</span><br><span class="line"></span><br><span class="line">class SkillGenerator:</span><br><span class="line">    def __init__(self):</span><br><span class="line">        # 1. 配置客户端 (支持 DeepSeek 或其他兼容 OpenAI 协议的模型)</span><br><span class="line">        # 请确保设置了环境变量 DEEPSEEK_API_KEY</span><br><span class="line">        api_key = os.getenv(&quot;DEEPSEEK_API_KEY&quot;)</span><br><span class="line">        if not api_key:</span><br><span class="line">            # 仅为演示，实际请勿硬编码</span><br><span class="line">            api_key = &quot;sk-your-api-key&quot;</span><br><span class="line">            </span><br><span class="line">        self.client = OpenAI(</span><br><span class="line">            api_key=api_key,</span><br><span class="line">            base_url=&quot;https://api.deepseek.com&quot; </span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">    def generate(self, user_prompt):</span><br><span class="line">        print(f&quot;🤖 正在构思技能: &#123;user_prompt&#125;...&quot;)</span><br><span class="line"></span><br><span class="line">        # 2. 定义工具 (Schema)</span><br><span class="line">        # 这是关键：强制 AI 按照这个结构输出</span><br><span class="line">        tools = [</span><br><span class="line">            &#123;</span><br><span class="line">                &quot;type&quot;: &quot;function&quot;,</span><br><span class="line">                &quot;function&quot;: &#123;</span><br><span class="line">                    &quot;name&quot;: &quot;create_skill&quot;,</span><br><span class="line">                    &quot;description&quot;: &quot;根据用户需求创建一个新的 AI 技能包，包含元数据(SKILL.md)和执行脚本(script.sh)。&quot;,</span><br><span class="line">                    &quot;parameters&quot;: &#123;</span><br><span class="line">                        &quot;type&quot;: &quot;object&quot;,</span><br><span class="line">                        &quot;properties&quot;: &#123;</span><br><span class="line">                            &quot;skill_name&quot;: &#123;&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;技能的英文标识，如 weather_check, write_report&quot;&#125;,</span><br><span class="line">                            &quot;description&quot;: &#123;&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;技能的简短中文描述&quot;&#125;,</span><br><span class="line">                            &quot;trigger_words&quot;: &#123;&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: &#123;&quot;type&quot;: &quot;string&quot;&#125;, &quot;description&quot;: &quot;触发该技能的关键词列表&quot;&#125;,</span><br><span class="line">                            &quot;script_content&quot;: &#123;&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;生成的 Shell 脚本完整内容&quot;&#125;,</span><br><span class="line">                            &quot;skill_md_content&quot;: &#123;&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;SKILL.md 的完整内容，必须包含 YAML front matter (--- 包裹的部分)&quot;&#125;</span><br><span class="line">                        &#125;,</span><br><span class="line">                        &quot;required&quot;: [&quot;skill_name&quot;, &quot;description&quot;, &quot;trigger_words&quot;, &quot;script_content&quot;, &quot;skill_md_content&quot;]</span><br><span class="line">                    &#125;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        ]</span><br><span class="line"></span><br><span class="line">        system_prompt = &quot;&quot;&quot;</span><br><span class="line">        你是一个 AI 技能架构师。</span><br><span class="line">        用户会提出一个需求。</span><br><span class="line">        你需要设计一个 Skill，包含：</span><br><span class="line">        1. 一个可执行的 bash 脚本 (script.sh)。</span><br><span class="line">        2. 一个 SKILL.md 描述文件，**必须**以 YAML 格式开头（用 --- 包裹），包含 name, description, trigger_words。</span><br><span class="line">        </span><br><span class="line">        注意：</span><br><span class="line">        - YAML 中的列表项（trigger_words）前面必须有缩进（两个空格）。</span><br><span class="line">        - 脚本要有良好的输出格式（使用 echo）。</span><br><span class="line">        &quot;&quot;&quot;</span><br><span class="line"></span><br><span class="line">        try:</span><br><span class="line">            # 3. 调用大模型</span><br><span class="line">            response = self.client.chat.completions.create(</span><br><span class="line">                model=&quot;deepseek-chat&quot;,</span><br><span class="line">                messages=[</span><br><span class="line">                    &#123;&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt&#125;,</span><br><span class="line">                    &#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_prompt&#125;</span><br><span class="line">                ],</span><br><span class="line">                tools=tools,</span><br><span class="line">                tool_choice=&quot;auto&quot;</span><br><span class="line">            )</span><br><span class="line"></span><br><span class="line">            message = response.choices[0].message</span><br><span class="line">            </span><br><span class="line">            # 4. 解析结果并保存</span><br><span class="line">            if message.tool_calls:</span><br><span class="line">                tool_call = message.tool_calls[0]</span><br><span class="line">                if tool_call.function.name == &quot;create_skill&quot;:</span><br><span class="line">                    args = json.loads(tool_call.function.arguments)</span><br><span class="line">                    self._save_files(args)</span><br><span class="line">                    return f&quot;✅ 技能 &#x27;&#123;args[&#x27;skill_name&#x27;]&#125;&#x27; 生成成功！&quot;</span><br><span class="line">            </span><br><span class="line">            return &quot;❌ 生成失败，AI 没有返回正确的格式。&quot;</span><br><span class="line">            </span><br><span class="line">        except Exception as e:</span><br><span class="line">            return f&quot;❌ 出错: &#123;str(e)&#125;&quot;</span><br><span class="line"></span><br><span class="line">    def _save_files(self, args):</span><br><span class="line">        &quot;&quot;&quot;将 JSON 数据写入物理文件&quot;&quot;&quot;</span><br><span class="line">        skill_dir = os.path.join(&quot;./skills&quot;, args[&#x27;skill_name&#x27;])</span><br><span class="line">        os.makedirs(skill_dir, exist_ok=True)</span><br><span class="line"></span><br><span class="line">        # 写入 script.sh</span><br><span class="line">        script_path = os.path.join(skill_dir, &quot;script.sh&quot;)</span><br><span class="line">        with open(script_path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:</span><br><span class="line">            f.write(args[&#x27;script_content&#x27;])</span><br><span class="line">        os.chmod(script_path, 0o755) # 赋予执行权限</span><br><span class="line"></span><br><span class="line">        # 写入 SKILL.md</span><br><span class="line">        md_path = os.path.join(skill_dir, &quot;SKILL.md&quot;)</span><br><span class="line">        with open(md_path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:</span><br><span class="line">            f.write(args[&#x27;skill_md_content&#x27;])</span><br><span class="line">        </span><br><span class="line">        print(f&quot;📂 文件已保存至: &#123;skill_dir&#125;&quot;)</span><br><span class="line"></span><br><span class="line"># ==========================================</span><br><span class="line"># 入口程序</span><br><span class="line"># ==========================================</span><br><span class="line">if __name__ == &quot;__main__&quot;:</span><br><span class="line">    generator = SkillGenerator()</span><br><span class="line">    </span><br><span class="line">    # 测试：生成一个写周报的技能</span><br><span class="line">    user_input = &quot;帮我写一个生成周报的技能，需要包含本周工作内容和下周计划&quot;</span><br><span class="line">    result = generator.generate(user_input)</span><br><span class="line">    print(result)</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-运行结果"><a href="#4-运行结果" class="headerlink" title="4. 运行结果"></a>4. 运行结果</h2><p>当你运行上述代码后，控制台会输出成功信息，并且在 <code>./skills/</code> 目录下会自动出现一个新的文件夹。</p>
+<h3 id="生成的文件示例-skills-write-report"><a href="#生成的文件示例-skills-write-report" class="headerlink" title="生成的文件示例 (skills/write_report/):"></a>生成的文件示例 (<code>skills/write_report/</code>):</h3><ol>
+<li><strong>SKILL.md</strong></li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">---</span><br><span class="line">name: write_report</span><br><span class="line">description: 自动生成工作周报</span><br><span class="line">trigger_words:</span><br><span class="line">  - 周报</span><br><span class="line">  - 写周报</span><br><span class="line">---</span><br><span class="line">请根据用户提供的本周工作内容，生成一份结构清晰的周报。</span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li><strong>script.sh</strong></li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">#!/bin/bash</span><br><span class="line">echo &quot;📝 正在生成周报...&quot;</span><br><span class="line">echo &quot;### 本周工作总结&quot;</span><br><span class="line">echo &quot;1. 完成了 SDD 架构设计&quot;</span><br><span class="line">echo &quot;2. 编写了 Skill 生成器&quot;</span><br><span class="line">echo &quot;&quot;</span><br><span class="line">echo &quot;### 下周计划&quot;</span><br><span class="line">echo &quot;1. 集成 Android 客户端&quot;</span><br></pre></td></tr></table></figure>
+
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>通过这种方式，我们将<strong>自然语言</strong>转化为了<strong>可执行代码</strong>。这不仅是 SDD 架构的核心，也是未来 AI Agent 自我进化的基础。你可以将此工具集成到 Android 应用中，让用户在手机上直接”说”出一个新技能，App 自动下载并安装。</p>
+<p><strong>核心优势：</strong></p>
+<ul>
+<li>完全自动化生成 Skill</li>
+<li>严格遵守 SDD 规范</li>
+<li>支持任意复杂的技能需求</li>
+<li>易于集成到各种平台</li>
+</ul>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/04/06/SDD%20%E6%9E%B6%E6%9E%84%E5%AE%9E%E6%88%98%EF%BC%9A%E5%88%A9%E7%94%A8%20LLM%20%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90%20Skill%20%E6%8A%80%E8%83%BD%E5%8C%85/" data-id="cuidRC2OTHluu5E99QYq3L2Nq" data-title="SDD 架构实战：利用 LLM 自动生成 Skill 技能包" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Function-Calling/" rel="tag">Function Calling</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Python/" rel="tag">Python</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/SDD/" rel="tag">SDD</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/" rel="tag">自动化</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/04/05/PyTorch%20%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%20Transformer/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">PyTorch 从零实现 Transformer</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Categories</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/AI-%E5%B7%A5%E7%A8%8B%E5%8C%96/">AI 工程化</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tags</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI/" rel="tag">AI</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Function-Calling/" rel="tag">Function Calling</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/PyTorch/" rel="tag">PyTorch</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Python/" rel="tag">Python</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SDD/" rel="tag">SDD</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Transformer/" rel="tag">Transformer</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" rel="tag">深度学习</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/" rel="tag">自动化</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tag Cloud</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/AI/" style="font-size: 10px;">AI</a> <a href="/tags/Function-Calling/" style="font-size: 10px;">Function Calling</a> <a href="/tags/PyTorch/" style="font-size: 10px;">PyTorch</a> <a href="/tags/Python/" style="font-size: 10px;">Python</a> <a href="/tags/SDD/" style="font-size: 10px;">SDD</a> <a href="/tags/Transformer/" style="font-size: 10px;">Transformer</a> <a href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" style="font-size: 10px;">深度学习</a> <a href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96/" style="font-size: 10px;">自动化</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/04/">April 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/04/06/SDD%20%E6%9E%B6%E6%9E%84%E5%AE%9E%E6%88%98%EF%BC%9A%E5%88%A9%E7%94%A8%20LLM%20%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90%20Skill%20%E6%8A%80%E8%83%BD%E5%8C%85/">SDD 架构实战：利用 LLM 自动生成 Skill 技能包</a>
+          </li>
+        
+          <li>
+            <a href="/2026/04/05/PyTorch%20%E4%BB%8E%E9%9B%B6%E5%AE%9E%E7%8E%B0%20Transformer/">PyTorch 从零实现 Transformer</a>
+          </li>
+        
+          <li>
+            <a href="/2026/04/05/hello-world/">Hello World</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
